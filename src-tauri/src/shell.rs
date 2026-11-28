@@ -365,28 +365,30 @@ pub fn set_autostart(app: &AppHandle, enabled: bool) -> bool {
 // --- Tray ------------------------------------------------------------------------------
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItemBuilder::new("Open Nexzora Planner").id("open").build(app)?;
-    let quick = MenuItemBuilder::new("Quick Add Task (Ctrl+Shift+N)").id("quick-add").build(app)?;
-    let focus = MenuItemBuilder::new("Open Focus Timer").id("focus").build(app)?;
-    let mini = MenuItemBuilder::new("Toggle Mini Focus Bar").id("mini").build(app)?;
-    let autostart = CheckMenuItemBuilder::new("Start with Windows")
+    // `*_item` names: a local `quit` / `focus` would shadow the quit()
+    // function and the focus module inside this function.
+    let open_item = MenuItemBuilder::new("Open Nexzora Planner").id("open").build(app)?;
+    let quick_item = MenuItemBuilder::new("Quick Add Task (Ctrl+Shift+N)").id("quick-add").build(app)?;
+    let focus_item = MenuItemBuilder::new("Open Focus Timer").id("focus").build(app)?;
+    let mini_item = MenuItemBuilder::new("Toggle Mini Focus Bar").id("mini").build(app)?;
+    let autostart_item = CheckMenuItemBuilder::new("Start with Windows")
         .id("autostart")
         .checked(autostart_enabled(app))
         .build(app)?;
-    let update = MenuItemBuilder::new("Check for Updates").id("update").build(app)?;
-    let quit = MenuItemBuilder::new("Quit Nexzora Planner").id("quit").build(app)?;
+    let update_item = MenuItemBuilder::new("Check for Updates").id("update").build(app)?;
+    let quit_item = MenuItemBuilder::new("Quit Nexzora Planner").id("quit").build(app)?;
     let menu = MenuBuilder::new(app)
-        .item(&open)
-        .item(&quick)
-        .item(&focus)
-        .item(&mini)
+        .item(&open_item)
+        .item(&quick_item)
+        .item(&focus_item)
+        .item(&mini_item)
         .separator()
-        .item(&autostart)
-        .item(&update)
+        .item(&autostart_item)
+        .item(&update_item)
         .separator()
-        .item(&quit)
+        .item(&quit_item)
         .build()?;
-    *lock(&app.state::<AppState>().autostart_item) = Some(autostart);
+    *lock(&app.state::<AppState>().autostart_item) = Some(autostart_item);
 
     let mut tray = TrayIconBuilder::with_id(TRAY_ID)
         .tooltip("Nexzora Planner")
