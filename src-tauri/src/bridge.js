@@ -1,7 +1,7 @@
 // window.__NEXZORA_DESKTOP__ for https://plan.nexzora.lk (Tauri
 // initialization script: runs before any page script, main frame only).
 // Contract: nexzora-planner/src/lib/desktop-bridge.ts (NexzoraDesktopBridge).
-// The __NZ_*__ placeholders are filled in by src/bridge.rs.
+// The three NZ placeholders below are filled in by src/bridge.rs.
 (() => {
   'use strict';
 
