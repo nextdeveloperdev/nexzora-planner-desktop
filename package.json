@@ -1,0 +1,15 @@
+{
+  "name": "nexzora-planner-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nexzora Planner for Windows (Tauri v2 shell around https://plan.nexzora.lk)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "validate": "node scripts/validate.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

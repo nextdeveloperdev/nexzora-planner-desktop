@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nexzora Focus</title>
+    <link rel="stylesheet" href="mini-focus.css" />
+  </head>
+  <body>
+    <main class="bar idle" id="bar" data-tauri-drag-region>
+      <span class="dot" aria-hidden="true" data-tauri-drag-region></span>
+      <div class="text" data-tauri-drag-region>
+        <span class="mode" id="mode" data-tauri-drag-region>Focus</span>
+        <span class="task" id="task" data-tauri-drag-region>No session running</span>
+      </div>
+      <span class="clock" id="clock" data-tauri-drag-region>--:--</span>
+      <div class="actions">
+        <button type="button" id="toggle" title="Pause" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="toggle-icon" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+        </button>
+        <button type="button" id="stop" title="Stop and save" aria-label="Stop and save">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+        </button>
+        <button type="button" id="expand" title="Open Nexzora Planner" aria-label="Open Nexzora Planner">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 4h6v6h-2V7.4l-5.3 5.3-1.4-1.4L16.6 6H14zM6 6h5v2H6v10h10v-5h2v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+          </svg>
+        </button>
+      </div>
+      <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+    </main>
+    <script src="shared.js"></script>
+    <script src="mini-focus.js"></script>
+  </body>
+</html>

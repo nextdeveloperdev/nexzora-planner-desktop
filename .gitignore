@@ -1,0 +1,8 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+# Updater signing keys never belong in the repository.
+*.key
+*.key.pub
+.env
+.env.*

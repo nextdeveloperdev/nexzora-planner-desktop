@@ -1,0 +1,23 @@
+{
+  "identifier": "planner-remote-dev",
+  "description": "Debug builds only (added at runtime in shell::setup under cfg(debug_assertions)): the planner dev server on http://localhost:3002 gets the same bridge commands as production.",
+  "windows": ["main"],
+  "local": false,
+  "remote": {
+    "urls": ["http://localhost:3002/*"]
+  },
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-start-desktop-login",
+    "allow-consume-pending-auth",
+    "allow-sync-focus-state",
+    "allow-set-mini-focus-visible",
+    "allow-notify",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "allow-check-for-update",
+    "allow-install-update",
+    "allow-open-external"
+  ]
+}

@@ -1,0 +1,84 @@
+name: Release
+
+# Builds the Windows NSIS installer (.exe, WebView2 bootstrapper embedded)
+# and publishes it as a GitHub Release. With the TAURI_SIGNING_PRIVATE_KEY
+# (+ _PASSWORD) secrets set, the updater .sig files and latest.json are
+# generated and attached too, which is what installed apps check.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      # Public sign-in site baked into the app (not a secret).
+      NEXZORA_LMS_URL: ${{ vars.NEXZORA_LMS_URL || 'https://beta.nexzora.lk' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Validate config and assets
+        run: node scripts/validate.mjs
+
+      - name: Tag must match the app version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match tauri.conf.json version ${version} (expected v${version})."
+            exit 1
+          fi
+
+      - name: Updater signing
+        shell: bash
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set: building without updater signatures (no latest.json). Installed apps will not auto-update to this release."
+            # Only in this runner's checkout: without a private key the
+            # bundler cannot sign, so updater artifacts are switched off.
+            node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const c=JSON.parse(fs.readFileSync(f,'utf8'));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(f,JSON.stringify(c,null,2))"
+          fi
+          if grep -q 'REPLACE_WITH' src-tauri/tauri.conf.json; then
+            echo "::warning::plugins.updater.pubkey in tauri.conf.json is still the placeholder: the app's updater is switched off. See README.md, 'Auto-updates'."
+          fi
+
+      - name: Install Tauri CLI
+        run: npm ci
+
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Nexzora Planner v__VERSION__
+          releaseBody: |
+            Nexzora Planner for Windows.
+
+            Download **Nexzora Planner_x64-setup.exe** below and run it (no administrator rights needed).
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true

@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "offline-local",
+  "description": "The bundled offline screen: only 'try to connect again'.",
+  "windows": ["offline"],
+  "local": true,
+  "permissions": ["allow-retry-connect"]
+}

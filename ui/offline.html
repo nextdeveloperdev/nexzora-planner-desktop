@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nexzora Planner</title>
+    <link rel="stylesheet" href="offline.css" />
+  </head>
+  <body>
+    <main class="card">
+      <img class="logo" src="logo.svg" alt="" width="64" height="64" />
+      <h1>Can't reach Nexzora Planner</h1>
+      <p class="lead">Check your internet connection. We'll open your planner as soon as it's back.</p>
+      <button type="button" id="retry">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="retry-label">Retry Now</span>
+      </button>
+      <p class="status" id="status" aria-live="polite">Checking again in 5 seconds…</p>
+    </main>
+    <script src="shared.js"></script>
+    <script src="offline.js"></script>
+  </body>
+</html>

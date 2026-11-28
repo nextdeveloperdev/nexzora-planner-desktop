@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "planner-remote",
+  "description": "The main window, only while it shows https://plan.nexzora.lk: the desktop bridge commands and event listening. No plugin (shell, filesystem, HTTP, ...) is exposed to the page.",
+  "windows": ["main"],
+  "local": false,
+  "remote": {
+    "urls": ["https://plan.nexzora.lk/*"]
+  },
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-start-desktop-login",
+    "allow-consume-pending-auth",
+    "allow-sync-focus-state",
+    "allow-set-mini-focus-visible",
+    "allow-notify",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "allow-check-for-update",
+    "allow-install-update",
+    "allow-open-external"
+  ]
+}

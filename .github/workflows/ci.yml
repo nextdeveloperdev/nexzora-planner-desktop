@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Config, assets and security checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate tauri.conf.json, capabilities, bridge contract, UI, workflows
+        run: node scripts/validate.mjs
+
+  rust:
+    name: cargo check + cargo test (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: cargo check
+        working-directory: src-tauri
+        run: cargo check --all-targets
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test
+      - name: cargo clippy (report only)
+        working-directory: src-tauri
+        continue-on-error: true
+        run: cargo clippy --all-targets
+      - name: cargo fmt (report only)
+        working-directory: src-tauri
+        continue-on-error: true
+        run: cargo fmt --check
+      - name: Upload the resolved Cargo.lock (commit it to pin dependencies)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cargo.lock
+          path: src-tauri/Cargo.lock
+          if-no-files-found: ignore
