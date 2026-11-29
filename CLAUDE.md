@@ -15,7 +15,7 @@ A Tauri v2 Windows app that shows `https://plan.nexzora.lk` and gives it the typ
 src-tauri/
   Cargo.toml            hardened release profile; no devtools feature
   build.rs              app manifest: every command listed = each needs an allow-<command> permission
-  tauri.conf.json       NSIS bundle, CSP for bundled pages, updater (pubkey placeholder), deep-link scheme
+  tauri.conf.json       NSIS bundle, CSP for bundled pages, updater (Ed25519 public key), deep-link scheme
   capabilities/         default.json (main window, remote https://plan.nexzora.lk/* only, local: false),
                         mini-focus.json, offline.json (local windows, their own commands only)
   capabilities-dev/     dev.json: http://localhost:3002/*, added at runtime in debug builds only
@@ -66,6 +66,6 @@ Events use Tauri's event plugin from JS (`plugin:event|listen` with target `Any`
 
 ## Status (2026-11-28)
 
-- First version written without a local Rust toolchain: `node scripts/validate.mjs` passes (198 checks), and the JS files parse. **`cargo check` / `cargo test` have not been run yet.** They run in GitHub Actions (`ci.yml`, windows-latest) on every push to `main`. Fix anything it reports, then commit `src-tauri/Cargo.lock` (CI uploads the resolved one as an artifact) to pin the dependency versions.
-- The updater public key is still the placeholder (see README, "Auto-updates").
+- Written without a local Rust toolchain. `cargo check` and `cargo test` run in GitHub Actions (`ci.yml`, windows-latest). Two CI fixes followed: tray menu bindings shadowed `quit()`, and a bridge.js comment tripped the placeholder test. `src-tauri/Cargo.lock` is committed and the updater public key is configured (2026-11-28).
+- SignPath Foundation code signing (2026-11-29): MIT `LICENSE`, `SECURITY.md` (private GitHub advisories; certificate misuse also to SignPath Foundation), and README "Code Signing Policy" / "Privacy Policy" / "Installation" / "Uninstallation". The application is pending, and releases stay unsigned until it is approved; then the signing step goes into release.yml with manual approval per release. Keep the README's network list true: the shell itself contacts only plan.nexzora.lk and GitHub Releases.
 - Not yet tried on a real Windows machine: sign-in round trip, tray, shortcut, mini bar, notifications, autostart, installer.

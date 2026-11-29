@@ -19,6 +19,25 @@ The planner itself is not bundled. The app shows the live site and gives it a sm
 | Updates | `tauri-plugin-updater` checks `https://github.com/nextdeveloperdev/nexzora-planner-desktop/releases/latest/download/latest.json`. Updates must be signed with our Ed25519 key. |
 | One instance | A second launch (for example from the sign-in link) hands its link to the running app and brings it to the front (`tauri-plugin-single-instance`). |
 
+## Installation
+
+1. Open the [latest release](https://github.com/nextdeveloperdev/nexzora-planner-desktop/releases/latest) and download **`Nexzora Planner_<version>_x64-setup.exe`**.
+2. Run it. It installs for your Windows account only, so it needs no administrator rights. If WebView2 is missing (rare on Windows 10, built into Windows 11), the installer sets it up.
+3. Open **Nexzora Planner** from the Start menu and choose **Continue with Nexzora** to sign in through your browser.
+
+Until code signing is approved (see "Code Signing Policy"), the installer is unsigned. Windows SmartScreen may then show "Windows protected your PC": choose **More info → Run anyway**, but only for a file downloaded from this repository's Releases page.
+
+Updates install themselves: the app checks for a newer signed release and installs it after you confirm (Settings → Desktop app → App updates, or tray → Check for Updates).
+
+## Uninstallation
+
+Use either of these:
+
+- **Settings → Apps → Installed apps** (Windows 11) or **Apps & features** (Windows 10): find **Nexzora Planner** and choose **Uninstall**.
+- Or run the NSIS uninstaller directly: `%LOCALAPPDATA%\Nexzora Planner\uninstall.exe`.
+
+Quit the app first (tray icon → **Quit Nexzora Planner**). Uninstalling removes the program, its Start menu entry, the `nexzora-planner://` link handler, and the "Start with Windows" entry. The installer may offer to delete app data too. To remove it by hand, delete `%APPDATA%\lk.nexzora.planner` and `%LOCALAPPDATA%\lk.nexzora.planner` (window position and the WebView2 profile with the site's sign-in cookie). Signing out in the app first also ends the session on the server.
+
 ## Security model (zero trust)
 
 - **No secrets in the binary.** The only embedded values are public: the planner origin, the LMS origin (`NEXZORA_LMS_URL` at build time, default `https://beta.nexzora.lk`), and the updater's *public* Ed25519 key. Decompiling the `.exe` gives nothing that can sign in, sign updates, or call the API as someone else.
@@ -48,6 +67,51 @@ The planner itself is not bundled. The app shows the live site and gives it a sm
 - The page trades the code at `POST /auth/desktop-exchange` (nexzora-backend), which re-checks PKCE, burns the code, and sets the usual HttpOnly session cookie. The app never sees a session token.
 
 Limits: the planner page is trusted content, served by us over HTTPS. The protections above keep other sites, local files, and forged links out. They cannot protect against a compromised `plan.nexzora.lk` or malware already running as the same Windows user.
+
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+**Status:** the application to the SignPath Foundation open source program is **pending**. Until it is approved, releases are **unsigned**. Once it is approved, every Windows installer (`.exe`) published on this repository's Releases page will be signed.
+
+**Team roles:**
+
+| Role | Who |
+|---|---|
+| Author (committer) | [`@nextdeveloperdev`](https://github.com/nextdeveloperdev) |
+| Reviewer | [`@nextdeveloperdev`](https://github.com/nextdeveloperdev) |
+| Approver | [`@nextdeveloperdev`](https://github.com/nextdeveloperdev) |
+
+- Two-factor authentication is enabled for this account on both GitHub and SignPath.
+- Every signing request is approved **manually** for each release. Nothing is signed automatically.
+
+**Build provenance:** signed binaries are built **only** by the public GitHub Actions workflows in this repository (`.github/workflows/release.yml`), from a tagged commit on `main`. No binary built on a personal machine is ever signed. Each release lists the tag and the workflow run it came from.
+
+The Ed25519 key used by the in-app updater is separate from the code-signing certificate. Its public half is in `src-tauri/tauri.conf.json`; the private half exists only as a GitHub Actions secret.
+
+To report a binary signed with our certificate that did not come from this repository, or any other misuse, see [SECURITY.md](SECURITY.md).
+
+## Privacy Policy
+
+The desktop shell collects no telemetry, analytics, or crash reports, and contains no hidden tracking.
+
+- **Network:** the shell itself connects only to:
+  - `https://plan.nexzora.lk`, the planner it displays (including a plain connection check at start-up);
+  - GitHub Releases (`github.com/nextdeveloperdev/nexzora-planner-desktop`), for signed update checks and downloads.
+
+  The planner web app shown in the window talks to the Nexzora API exactly as it does in a browser; that is covered by Nexzora's own terms and privacy policy. Sign-in happens in your own default browser, not in the app.
+- **Sign-in secrets:** the PKCE verifier, the state, and the one-time sign-in code are kept **only in RAM**, for at most 15 minutes. They are wiped (zeroized) when used or expired, and are never written to disk, the registry, or logs. The app never sees your password or a refresh token. The session is the HttpOnly cookie set by the Nexzora API inside the app's WebView2 profile.
+- **Stored on your PC:**
+  - the window size and position;
+  - the "Start with Windows" entry, if you turn it on;
+  - the WebView2 profile, holding the planner's cookies and local settings, as any browser would.
+
+  See "Uninstallation" for how to remove them.
+- **Windows components:** notifications use the Windows notification system. WebView2 is Microsoft's runtime and follows your Windows diagnostic-data settings.
+
+## License
+
+[MIT](LICENSE) © 2026 NextDeveloper / Nexzora Contributors.
 
 ## Development
 
@@ -82,7 +146,7 @@ cd src-tauri && cargo test           # PKCE, deep links, navigation / openExtern
 
 ## Auto-updates (Ed25519)
 
-Until a real public key is in `tauri.conf.json`, the updater is switched off. "Check for updates" says so, and the release workflow warns.
+The public key is configured in `tauri.conf.json` (since 2026-11-28). The steps below are how it was set up, and how to rotate it. While `pubkey` is the `REPLACE_WITH…` placeholder, the updater is switched off: "Check for updates" says so, and the release workflow warns.
 
 1. Generate a key pair once, on a trusted machine (never in CI, never committed):
    ```bash
